@@ -10,6 +10,8 @@ This project learns a router that reads a query and sends it to the
 *cheapest agent that can still answer it correctly*, and measures that
 trade-off with real models, real benchmarks and full cost accounting.
 
+Model weights: [MHkhan50/agentic-rag-router](https://huggingface.co/MHkhan50/agentic-rag-router) on Hugging Face (both routers, with config and model card).
+
 > **Status:** the oracle dataset (2,000 questions, five agents), router training and answer-level
 > cascades are done. Paper: [`paper/main.pdf`](paper/main.pdf); saved results: [`results/`](results/).
 
@@ -130,7 +132,7 @@ pytest -q
 3. Answer-level cascades (agreement, refusal and retrieval signals) — implemented, notebook 03
 4. Code-mixed English / Roman Urdu query set with human-checked sample
 5. Further baselines: zero-shot LLM router, complexity classifier
-6. Public release of dataset, router weights and leaderboard
+6. Public release of dataset and leaderboard (router weights: released on Hugging Face)
 
 ## How to cite
 
