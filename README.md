@@ -24,6 +24,8 @@ answer-level cascades do no better: the best matches the strongest agent's accur
 Even a cascade that knew exactly when the small RAG agent is right would reach only 50.0%; the other 11 points
 come from questions that only agents A, B or D answer.
 
+![Routing policies compared](paper/figures/fig_policies.png)
+
 ## Research question
 
 Can a lightweight neural router over sentence embeddings close most of the
