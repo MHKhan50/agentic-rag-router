@@ -94,7 +94,10 @@ complexity and chooses between no retrieval, single-step retrieval and iterative
 IRCoT~\cite{trivedi2023ircot}. Our agents span the same three strategies and two model sizes, and we compare a
 learned router with simple baselines on exactly measured compute.
 
-Task decomposition for small local LLMs is studied in \cite{hussain2026splitting}.
+\paragraph{Cost-aware agents.} The same question, whether an agent can tell when more computation is worth paying
+for, arises when an agent buys evidence before a classifier decides: there, small local agents bought every
+evidence group even when the label was already clear~\cite{hussain2026kepler}. Task decomposition for small local
+LLMs, which changes how many model calls a task needs, is studied in~\cite{hussain2026splitting}.
 
 \section{Method}
 
@@ -171,6 +174,16 @@ answers.
 
 \begin{figure}[t]
   \centering
+  \includegraphics[width=0.92\linewidth]{figures/fig_oracle_split.png}
+  \caption{Where the oracle's accuracy comes from on the 300 test questions. Most of its 15.3-point lead over always
+  E comes from questions that only A, B or D answers correctly, which a C-then-E cascade never reaches.}
+  \label{fig:oracle}
+\end{figure}
+
+Figure~\ref{fig:oracle} shows this split.
+
+\begin{figure}[t]
+  \centering
   \includegraphics[width=0.92\linewidth]{figures/fig_policies.png}
   \caption{Accuracy against compute on the test split. Squares: single agents; dashed line: fixed-agent mix; circles:
   question-only routers at $\tau^*$ (both neural routers in blue); triangles: answer-level cascades at $\tau^*$;
@@ -215,7 +228,15 @@ router was not significantly different from the logistic-regression or $k$NN bas
 51\% of questions. The correctness router's probabilities were well calibrated (ECE 0.030 to 0.061 over seeds), so
 the problem is not overconfidence: the question embedding carries little information about which agent will be
 right. Removing the feature gate changed nothing (45.2\% $\pm$ 0.5 against 45.0\% $\pm$ 0.1 over the shared range;
-44.4\% against 44.3\% at $\tau^*$).
+44.4\% against 44.3\% at $\tau^*$). Figure~\ref{fig:shared} shows these means side by side: all six lie within one point of the fixed-agent mix.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/fig_shared_range.png}
+  \caption{Mean accuracy of question-only policies over the compute range that every curve covers (15.6 to 17.6
+  TFLOPs per question). Error bars: standard deviation over five seeds for the neural routers. Note the narrow axis.}
+  \label{fig:shared}
+\end{figure}
 
 \paragraph{Answer-level cascades.} Looking at cheap answers did not help either. At $\tau^*$ the best cascade
 matched E's accuracy (46.0\% against 45.7\%) but used 110\% of E's compute: C is right on only 36\% of questions, so
@@ -225,7 +246,15 @@ logistic regression; no cascade curve rose more than 0.7 points above the mix an
 0.5 the learned A+C cascade was worse than E (42.3\% against 45.7\%, McNemar $p=0.041$). By dataset, the best cascade
 escalated 80\% (HotpotQA) to 100\% (NQ-Open) of questions and used 101 to 118\% of E's compute; its accuracy equalled
 E's on SQuAD (80.0\%), MuSiQue (22.7\%) and NQ-Open (17.3\%) and was 1.3 points higher on HotpotQA (64.0\% against
-62.7\%).
+62.7\%; Figure~\ref{fig:dataset}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.88\linewidth]{figures/fig_by_dataset.png}
+  \caption{Best answer-level cascade (learned A+C signals, else E, at $\tau^*$) against always E on each dataset's 75
+  test questions, with the share of questions escalated and the compute relative to always E.}
+  \label{fig:dataset}
+\end{figure}
 
 \paragraph{The ceiling of a cascade.} Even with perfect knowledge of when C is right, a C-then-E cascade reaches
 50.0\%, at 88\% of E's compute. It recovers the 4.3 points from questions that C answers and E does not, but not the
