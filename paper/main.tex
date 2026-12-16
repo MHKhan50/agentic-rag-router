@@ -40,7 +40,9 @@ compute of the strongest agent, which alone reaches 45.7\%. We compare this ceil
 best accuracy reachable at each compute by sending a fixed share of questions to each agent. A gated neural router,
 logistic regression and $k$-nearest neighbours over question embeddings all stayed within 1.5 points of that
 mix (5 seeds for the neural router; exact McNemar $p \ge 0.33$ against the strongest agent), and the neural router
-was not better than the two simple baselines. Answer-level cascades, which run the small agents first and escalate
+was not better than the two simple baselines. Five-fold cross-validation over all 2,000 questions confirms this
+with intervals of about one point either side: every router was 0.3 to 1.7 points below the mix, no interval reached more than
+0.6 points above it, and the oracle's lead over the mix was 18.2 points. Answer-level cascades, which run the small agents first and escalate
 when their answers disagree, refuse or look unreliable, did no better: the best matched the strongest agent's
 accuracy (46.0\%) at 110\% of its compute, because 92\% of questions were escalated. Even a cascade that knew exactly
 when the small retrieval agent was right would reach only 50.0\%. The remaining 11 points come from questions that
@@ -260,6 +262,59 @@ E's on SQuAD (80.0\%), MuSiQue (22.7\%) and NQ-Open (17.3\%) and was 1.3 points 
 50.0\%, at 88\% of E's compute. It recovers the 4.3 points from questions that C answers and E does not, but not the
 11.0 points from questions that only A, B or D answers, because it never asks those agents.
 
+\subsection{Five-fold cross-validation over all 2,000 questions}\label{sec:cv}
+
+With 300 test questions a paired difference of one or two points cannot be detected, so we re-scored every
+question-only policy with five-fold cross-validation from the saved answers (\path{results/04_crossval}). The
+questions were split into five folds stratified by dataset; for each fold the remaining questions were split 85/15
+into training and validation, every router and baseline was trained and its threshold $\tau^*$ chosen on validation
+exactly as above, and the held-out fold was scored. Each question is a test question once, and results are pooled
+over all 2,000 (three seeds per fold for the neural routers). Table~\ref{tab:cv} and Figure~\ref{fig:cv} give the
+results.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Five-fold cross-validation, all 2,000 questions. Gain: accuracy minus the fixed-agent mix at the same
+compute, with a 95\% bootstrap interval over questions (seed 0 for the neural routers, whose accuracy is the mean
+$\pm$ SD over three seeds). McNemar $p$ against always E.}
+\label{tab:cv}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Policy & Accuracy (\%) & Share of E & Gain (points) [95\% CI] & McNemar $p$ \\
+\midrule
+always E (7B, iterative) & 47.0 & 100\% & -- & -- \\
+oracle (cheapest correct agent) & 62.5 & 61\% & $+18.2$ [$+16.5$, $+19.8$] & $<10^{-90}$ \\
+\midrule
+$k$NN, oracle label & 45.9 & 90\% & $-0.5$ [$-1.3$, $+0.2$] & 0.004 \\
+$k$NN, correctness & 45.8 & 86\% & $-0.3$ [$-1.3$, $+0.6$] & 0.012 \\
+logistic regression, oracle label & 46.1 & 93\% & $-0.5$ [$-1.1$, $+0.2$] & 0.004 \\
+logistic regression, correctness & 44.2 & 78\% & $-1.3$ [$-2.6$, $-0.2$] & $<10^{-5}$ \\
+neural router, oracle label & 45.7 $\pm$ 0.3 & 87\% & $-0.5$ [$-1.7$, $+0.3$] & $<0.001$ \\
+neural router, correctness & 43.8 $\pm$ 0.5 & 77\% & $-1.7$ [$-3.6$, $-0.8$] & $<10^{-9}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_crossval.png}
+  \caption{Five-fold cross-validation over all 2,000 questions: gain of each question-only policy over the
+  fixed-agent mix at the same compute, with 95\% bootstrap intervals (open markers: trained on the oracle label;
+  filled: on per-agent correctness).}
+  \label{fig:cv}
+\end{figure}
+
+The pooled results confirm the test-split finding with intervals of about one point either side. Every router lay 0.3 to 1.7
+points below the fixed-agent mix at its own compute, and no interval reached more than 0.6 points above it. The two
+policies trained on per-agent correctness, the logistic regression and the neural router, were clearly below the mix
+($-1.3$ and $-1.7$ points, intervals excluding zero); the policies trained on the oracle label were level with it.
+Every router was also less accurate than always using E (McNemar $p \le 0.013$), saving 7 to 23\% of its compute
+for 1.0 to 3.3 points of accuracy, which is what the fixed-agent mix offers at the same compute. The neural router
+was again no better than the simple baselines. Over all 2,000 questions the oracle reaches 62.5\% at 61\% of E's
+compute, 18.2 points above the mix: the gap is real, and routing from the question does not close any of it.
+
 \section{Discussion}
 
 \paragraph{The oracle overstates what routing can recover.} An oracle over five agents looks like a 15-point,
@@ -281,8 +336,8 @@ the fixed-agent mix and simple baselines on a shared compute range, not only sav
 \section{Limitations}
 
 The agents come from one model family at two sizes, and other agent sets may be more or less complementary. Each
-dataset contributed 500 questions, and the test split has 75 per dataset, so per-dataset results are uncertain; the
-oracle and all policies were scored once with greedy decoding. Compute is estimated from parameters and tokens, not
+dataset contributed 500 questions, and the test split has 75 per dataset, so per-dataset results are uncertain (the cross-validation in Section~\ref{sec:cv} pools all 2,000 questions but
+does not report per-dataset results); the oracle and all policies were scored once with greedy decoding. Compute is estimated from parameters and tokens, not
 measured as time or energy, and it counts only model inference: the cost of retrieval (embedding, index search and
 re-ranking) is not included, which slightly favours agents that retrieve more often. Correctness uses a lenient rule (containment or F1 $\ge 0.6$), which may credit some
 partly wrong answers. Cascade signals are simple; signals such as token probabilities, self-consistency over samples

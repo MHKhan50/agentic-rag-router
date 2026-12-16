@@ -144,3 +144,32 @@ def by_dataset() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+def crossval_figure() -> None:
+    """Gain over the fixed-agent mix at the same compute, five-fold cross-validation over all 2,000 questions."""
+    r = json.loads((ROOT / "results" / "04_crossval" / "crossval.json").read_text())["policies"]
+    items = [("kNN, oracle label", YELLOW), ("kNN, correctness", YELLOW), ("logistic regression, oracle label", RED),
+             ("logistic regression, correctness", RED), ("neural router, oracle label", BLUE),
+             ("neural router, correctness", BLUE)]
+    fig, ax = plt.subplots(figsize=(7.2, 2.9), dpi=200)
+    for i, (name, col) in enumerate(items):
+        x = r[name]
+        g, (lo, hi) = 100 * x["gain_vs_fixed_mix"], (100 * v for v in x["gain_vs_fixed_mix_ci95_seed0"])
+        hollow = "oracle label" in name
+        ax.errorbar(g, i, xerr=[[g - lo], [hi - g]], fmt="o", ms=7, capsize=3, color=col,
+                    mfc="white" if hollow else col, mew=1.4)
+        ax.text(hi + 0.15, i, f"{100 * x['accuracy']:.1f}% at {100 * x['cost_vs_strongest']:.0f}% of E's compute",
+                va="center", fontsize=7)
+    ax.axvline(0, color=GREEN, lw=1.5, ls="--")
+    ax.set_yticks(range(len(items)), [n for n, _ in items], fontsize=7.5); ax.invert_yaxis()
+    ax.set_xlabel("accuracy minus fixed-agent mix at the same compute (points, 95% bootstrap CI)")
+    ax.set_xlim(-4.5, 4.5); ax.grid(axis="x", alpha=0.3)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    fig.tight_layout()
+    out = OUT.parent / "fig_crossval.png"; fig.savefig(out, facecolor="white"); print("wrote", out)
+
+
+if __name__ == "__main__":
+    crossval_figure()
