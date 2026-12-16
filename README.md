@@ -26,6 +26,14 @@ come from questions that only agents A, B or D answer.
 
 ![Routing policies compared](paper/figures/fig_policies.png)
 
+### Five-fold cross-validation over all 2,000 questions
+
+`notebooks/05_crossval_cpu.ipynb` re-scores every question-only policy so that each question is a test question once
+(results in `results/04_crossval/`). Every router lies 0.3 to 1.7 points below the fixed-agent mix at its own
+compute, no 95% interval reaches more than 0.6 points above it, and the oracle's lead over the mix is 18.2 points.
+
+![Gain over the fixed-agent mix, five-fold cross-validation](paper/figures/fig_crossval.png)
+
 ## Research question
 
 Can a lightweight neural router over sentence embeddings close most of the
