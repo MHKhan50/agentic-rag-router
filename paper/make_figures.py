@@ -40,13 +40,14 @@ def main() -> None:
         ax.scatter(x, y, marker="s", s=30, color="black", zorder=3)
         ax.annotate(name, (x, y), textcoords="offset points", xytext=(5, -11), fontsize=7.5)
     question_only = [("router: correctness @ tau*", BLUE, "neural router, correctness"),
-                     ("router: oracle @ tau*", BLUE, None),
+                     ("router: oracle @ tau*", BLUE, "neural router, oracle label"),
                      ("kNN (k=15) @ tau*", YELLOW, "kNN"),
                      ("logistic regression, correctness @ tau*", RED, "logistic regression")]
     for key, col, lab in question_only:
         x, y = point(q[key])
-        ax.scatter(x, y, marker="o", s=42, color=col, edgecolor="white", lw=0.6, zorder=4,
-                   label=("question-only: " + lab) if lab else None)
+        hollow = key.startswith("router: oracle")
+        ax.scatter(x, y, marker="o", s=42, color="white" if hollow else col, edgecolor=col if hollow else "white",
+                   lw=1.4 if hollow else 0.6, zorder=4, label=("question-only: " + lab) if lab else None)
     cascades = [("learned, A+C signals (else E) @ tau*", BLUE, "cascade: learned A+C, else E"),
                 ("agreement rule (A+C, else E) @ tau*", YELLOW, "cascade: agreement rule, else E"),
                 ("learned, C signals only (else E) @ tau*", RED, "cascade: learned C only, else E"),
