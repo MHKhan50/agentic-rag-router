@@ -166,7 +166,8 @@ Derived datasets: CC BY-SA 4.0, inherited from the sources — NQ-Open
 (CC BY-SA 3.0), SQuAD v1.1 (CC BY-SA 4.0), HotpotQA (CC BY-SA 4.0),
 MuSiQue (CC BY 4.0).
 
-## Author
+## Authors
 
-Muzammal Hussain — Software Engineer, Data Scientist and AI Researcher
-· ORCID [0009-0001-2570-5686](https://orcid.org/0009-0001-2570-5686)
+**Muzammal Hussain**
+
+Software engineer, data scientist and AI researcher based in Glasgow, United Kingdom (ORCID: [0009-0001-2570-5686](https://orcid.org/0009-0001-2570-5686)).
