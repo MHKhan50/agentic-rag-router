@@ -1,6 +1,7 @@
 # Agentic RAG Router
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24339546.svg)](https://doi.org/10.5281/zenodo.24339546)
+[![tests](https://github.com/MHKhan50/agentic-rag-router/actions/workflows/tests.yml/badge.svg)](https://github.com/MHKhan50/agentic-rag-router/actions/workflows/tests.yml)
 
 **Cost-aware neural routing of queries to specialist retrieval-augmented agents.**
 
