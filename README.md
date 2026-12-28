@@ -27,6 +27,18 @@ come from questions that only agents A, B or D answer.
 
 ![Routing policies compared](paper/figures/fig_policies.png)
 
+### Use it: will routing pay off for your agents?
+
+```bash
+python -m agentic_rag_router.payoff outcomes.csv --cost A=1,B=2.5,C=4,D=6,E=10
+```
+
+Before training a router, label a sample of your own questions with which agents answered correctly (one 0/1
+column per agent) and give each agent's relative cost. The tool reports the best single agent, the oracle (the
+ceiling no router can beat) and the best fixed mix at the oracle's cost, and the gap between them. The paper's
+result is that learned routers recovered little of that gap, so a small gap means "use the fixed mix", and a large
+one means "test a simple router on held-out questions first". Standard library only.
+
 ### Five-fold cross-validation over all 2,000 questions
 
 `notebooks/05_crossval_cpu.ipynb` re-scores every question-only policy so that each question is a test question once
