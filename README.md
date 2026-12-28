@@ -179,6 +179,12 @@ Derived datasets: CC BY-SA 4.0, inherited from the sources — NQ-Open
 (CC BY-SA 3.0), SQuAD v1.1 (CC BY-SA 4.0), HotpotQA (CC BY-SA 4.0),
 MuSiQue (CC BY 4.0).
 
+## Limits
+
+- The payoff check measures the best a router could gain on your questions (the oracle); a trained router gets less.
+- Results come from public QA benchmarks; enterprise documents may behave differently.
+- Answers are scored automatically, which can miss answers that are right but worded differently.
+
 ## Authors
 
 **Muzammal Hussain**
