@@ -47,6 +47,16 @@ compute, no 95% interval reaches more than 0.6 points above it, and the oracle's
 
 ![Gain over the fixed-agent mix, five-fold cross-validation](paper/figures/fig_crossval.png)
 
+![Who can answer each test question](paper/figures/fig_oracle_split.png)
+
+*Of the 300 test questions, the strongest agent alone answers 45.7%; another agent is needed for only 15.3%, and no
+agent answers 39.0%. That 15.3% is all a router can win.*
+
+![Always the strongest agent against the best cascade, per dataset](paper/figures/fig_by_dataset.png)
+
+*Per dataset, the best answer cascade matches the strongest agent's accuracy only by escalating 80 to 100% of
+questions, at 101 to 118% of its compute.*
+
 ## Research question
 
 Can a lightweight neural router over sentence embeddings close most of the
